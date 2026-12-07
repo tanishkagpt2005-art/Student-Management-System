@@ -3,7 +3,6 @@ package com.student.student_management_system;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,38 +14,44 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class StudentController {
 
-    @Autowired
-    private StudentRepository studentRepository;
+    private final StudentService studentService;
 
-    // GET API - Get All Students
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
+    // GET - Get All Students
     @GetMapping("/students")
     public List<Student> getStudents() {
-        return studentRepository.findAll();
+        return studentService.getAllStudents();
     }
 
-    // POST API - Add New Student
+    // POST - Add New Student
     @PostMapping("/students")
     public Student addStudent(@RequestBody Student student) {
-        return studentRepository.save(student);
+        return studentService.saveStudent(student);
     }
 
-    // GET API - Get Student By ID
+    // GET - Get Student By ID
     @GetMapping("/students/{id}")
     public Student getStudentById(@PathVariable Integer id) {
-        return studentRepository.findById(id).orElse(null);
+        return studentService.getStudentById(id).orElse(null);
     }
 
-    // PUT API - Update Student
+    // PUT - Update Student
     @PutMapping("/students/{id}")
-    public Student updateStudent(@PathVariable Integer id, @RequestBody Student student) {
+    public Student updateStudent(
+            @PathVariable Integer id,
+            @RequestBody Student student) {
+
         student.setId(id);
-        return studentRepository.save(student);
+        return studentService.updateStudent(student);
     }
 
-    // DELETE API - Delete Student
+    // DELETE - Delete Student
     @DeleteMapping("/students/{id}")
     public String deleteStudent(@PathVariable Integer id) {
-        studentRepository.deleteById(id);
+        studentService.deleteStudent(id);
         return "Student deleted successfully!";
     }
 }
